@@ -1,0 +1,90 @@
+@page
+@model CarCRM.Pages.RevenueRecords.IndexModel
+@{
+    ViewData["Title"] = "Service Revenue";
+}
+
+<h1>Service Revenue</h1>
+
+@if (!string.IsNullOrEmpty(Model.StatusMessage))
+{
+    <div class="alert alert-success">@Model.StatusMessage</div>
+}
+
+<form method="post" class="mb-3">
+    <button type="submit" asp-page-handler="Generate" class="btn btn-primary">
+        Generate Missing Revenue
+    </button>
+    <button type="submit" asp-page-handler="Sync" class="btn btn-outline-primary">
+        Sync From Service Records
+    </button>
+</form>
+
+<div class="row g-2 mb-3">
+    <div class="col-md-3">
+        <div class="card"><div class="card-body">
+            <div class="text-muted">Total Posted Cost</div>
+            <div class="h5 mb-0">@Model.TotalPostedCost.ToString("0.00")</div>
+        </div></div>
+    </div>
+    <div class="col-md-3">
+        <div class="card"><div class="card-body">
+            <div class="text-muted">Total Revenue</div>
+            <div class="h5 mb-0">@Model.TotalRevenue.ToString("0.00")</div>
+        </div></div>
+    </div>
+    <div class="col-md-3">
+        <div class="card"><div class="card-body">
+            <div class="text-muted">Total Estimated Expense</div>
+            <div class="h5 mb-0">@Model.TotalEstimatedExpense.ToString("0.00")</div>
+        </div></div>
+    </div>
+    <div class="col-md-3">
+        <div class="card"><div class="card-body">
+            <div class="text-muted">Total Profit</div>
+            <div class="h5 mb-0">@Model.TotalEstimatedProfit.ToString("0.00")</div>
+        </div></div>
+    </div>
+</div>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Service Date</th>
+            <th>Customer</th>
+            <th>Car</th>
+            <th>Maintenance Item</th>
+            <th>Posted Cost</th>
+            <th>Revenue</th>
+            <th>Estimated Expense</th>
+            <th>Profit</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+    @if (Model.Items.Count == 0)
+    {
+        <tr><td colspan="9" class="text-center">No revenue records found.</td></tr>
+    }
+    else
+    {
+        @foreach (var item in Model.Items)
+        {
+            <tr>
+                <td>@item.ServiceDate.ToString("yyyy-MM-dd")</td>
+                <td>@item.CustomerName</td>
+                <td>@item.CarName</td>
+                <td>@item.MaintenanceItemName</td>
+                <td>@item.PostedCost.ToString("0.00")</td>
+                <td>@item.Revenue.ToString("0.00")</td>
+                <td>@item.EstimatedExpense.ToString("0.00")</td>
+                <td>@item.EstimatedProfit.ToString("0.00")</td>
+                <td>
+                    <a asp-page="./Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Edit</a>
+                    <a asp-page="./Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger">Delete</a>
+                </td>
+            </tr>
+        }
+    }
+    </tbody>
+</table>

@@ -1,0 +1,44 @@
+@page "{id:int}"
+@model CarCRM.Pages.RevenueRecords.EditModel
+
+<h2>Edit Service Revenue</h2>
+
+<form method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="ServiceRevenue.Id" />
+    <input type="hidden" asp-for="ServiceRevenue.ServiceRecordId" />
+
+    <div class="mb-3">
+        <label asp-for="ServiceRevenue.CustomerName" class="form-label"></label>
+        <input asp-for="ServiceRevenue.CustomerName" class="form-control" readonly />
+    </div>
+    <div class="mb-3">
+        <label asp-for="ServiceRevenue.CarName" class="form-label"></label>
+        <input asp-for="ServiceRevenue.CarName" class="form-control" readonly />
+    </div>
+    <div class="mb-3">
+        <label asp-for="ServiceRevenue.MaintenanceItemName" class="form-label"></label>
+        <input asp-for="ServiceRevenue.MaintenanceItemName" class="form-control" readonly />
+    </div>
+    <div class="mb-3">
+        <label asp-for="ServiceRevenue.ServiceDate" class="form-label"></label>
+        <input asp-for="ServiceRevenue.ServiceDate" type="date" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="ServiceRevenue.PostedCost" class="form-label"></label>
+        <input asp-for="ServiceRevenue.PostedCost" class="form-control" readonly />
+        <span class="text-muted">Cost is read from the linked Service Record.</span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="ServiceRevenue.Revenue" class="form-label"></label>
+        <input asp-for="ServiceRevenue.Revenue" class="form-control" />
+        <span class="text-muted">Actual revenue received for this service.</span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="ServiceRevenue.EstimatedExpense" class="form-label"></label>
+        <input asp-for="ServiceRevenue.EstimatedExpense" class="form-control" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a asp-page="./Index" class="btn btn-secondary">Cancel</a>
+</form>

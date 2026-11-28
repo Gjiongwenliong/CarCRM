@@ -199,6 +199,50 @@ namespace CarCRM.Migrations
                     b.ToTable("ServiceRecords");
                 });
 
+            modelBuilder.Entity("CarCRM.Models.ServiceRevenue", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("CarName")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CustomerName")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("EstimatedExpense")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("EstimatedProfit")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("MaintenanceItemName")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("PostedCost")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("Revenue")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("ServiceDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ServiceRecordId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ServiceRecordId")
+                        .IsUnique();
+
+                    b.ToTable("ServiceRevenues");
+                });
+
             modelBuilder.Entity("CarCRM.Models.Appointment", b =>
                 {
                     b.HasOne("CarCRM.Models.Customer", "Customer")

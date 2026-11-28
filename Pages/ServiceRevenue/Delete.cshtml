@@ -1,0 +1,20 @@
+@page "{id:int}"
+@model CarCRM.Pages.RevenueRecords.DeleteModel
+
+<h2>Delete Service Revenue</h2>
+<p>Are you sure you want to delete this revenue record?</p>
+
+<dl class="row">
+    <dt class="col-sm-3">Service Date</dt>
+    <dd class="col-sm-9">@Model.ServiceRevenue.ServiceDate.ToString("yyyy-MM-dd")</dd>
+    <dt class="col-sm-3">Posted Cost</dt>
+    <dd class="col-sm-9">@Model.ServiceRevenue.PostedCost.ToString("0.00")</dd>
+    <dt class="col-sm-3">Estimated Profit</dt>
+    <dd class="col-sm-9">@Model.ServiceRevenue.EstimatedProfit.ToString("0.00")</dd>
+</dl>
+
+<form method="post">
+    <input type="hidden" asp-for="ServiceRevenue.Id" />
+    <button type="submit" class="btn btn-danger">Delete</button>
+    <a asp-page="./Index" class="btn btn-secondary">Cancel</a>
+</form>

@@ -14,9 +14,19 @@ namespace CarCRM.Data
         public DbSet<Car> Cars { get; set; }
         public DbSet<Appointment> Appointments { get; set; }
         public DbSet<ServiceRecord> ServiceRecords { get; set; } = null!;
+        public DbSet<ServiceRevenue> ServiceRevenues { get; set; } = null!;
         public DbSet<MaintenanceItem> MaintenanceItems { get; set; }
         // public DbSet<Appointment> Appointments { get; set; } // Dup
         //define reminder for future maintenance date DbSet additions
         public DbSet<Reminder> Reminders { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<ServiceRevenue>()
+                .HasIndex(r => r.ServiceRecordId)
+                .IsUnique();
+
+            base.OnModelCreating(modelBuilder);
+        }
     }
 }
