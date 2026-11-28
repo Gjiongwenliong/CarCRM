@@ -17,7 +17,6 @@ namespace CarCRM.Models
         [StringLength(100)]
         public string? Email { get; set; }
 
-        public ICollection<Vehicle>? Vehicles { get; set; }
         public ICollection<Appointment>? Appointments { get; set; }
         public ICollection<Car>? Cars { get; set; }
         public ICollection<ServiceRecord>? ServiceRecords { get; set; }

@@ -130,6 +130,37 @@ namespace CarCRM.Migrations
                     b.ToTable("MaintenanceItems");
                 });
 
+            modelBuilder.Entity("CarCRM.Models.Reminder", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("CarId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Notes")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("ReminderDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ServiceItem")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CarId");
+
+                    b.ToTable("Reminders");
+                });
+
             modelBuilder.Entity("CarCRM.Models.ServiceRecord", b =>
                 {
                     b.Property<int>("Id")
@@ -168,66 +199,6 @@ namespace CarCRM.Migrations
                     b.ToTable("ServiceRecords");
                 });
 
-            modelBuilder.Entity("CarCRM.Models.Vehicle", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("CustomerId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("Model")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("PlateNumber")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("TEXT");
-
-                    b.Property<int>("Year")
-                        .HasColumnType("INTEGER");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("CustomerId");
-
-                    b.ToTable("Vehicles");
-                });
-
-            modelBuilder.Entity("Reminder", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("CarId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("Notes")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<DateTime>("ReminderDate")
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("ServiceItem")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("CarId");
-
-                    b.ToTable("Reminders");
-                });
-
             modelBuilder.Entity("CarCRM.Models.Appointment", b =>
                 {
                     b.HasOne("CarCRM.Models.Customer", "Customer")
@@ -252,6 +223,17 @@ namespace CarCRM.Migrations
                         .HasForeignKey("IdCustomer");
 
                     b.Navigation("Customer");
+                });
+
+            modelBuilder.Entity("CarCRM.Models.Reminder", b =>
+                {
+                    b.HasOne("CarCRM.Models.Car", "Car")
+                        .WithMany()
+                        .HasForeignKey("CarId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Car");
                 });
 
             modelBuilder.Entity("CarCRM.Models.ServiceRecord", b =>
@@ -279,28 +261,6 @@ namespace CarCRM.Migrations
                     b.Navigation("MaintenanceItem");
                 });
 
-            modelBuilder.Entity("CarCRM.Models.Vehicle", b =>
-                {
-                    b.HasOne("CarCRM.Models.Customer", "Customer")
-                        .WithMany("Vehicles")
-                        .HasForeignKey("CustomerId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Customer");
-                });
-
-            modelBuilder.Entity("Reminder", b =>
-                {
-                    b.HasOne("Car", "Car")
-                        .WithMany()
-                        .HasForeignKey("CarId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Car");
-                });
-
             modelBuilder.Entity("CarCRM.Models.Customer", b =>
                 {
                     b.Navigation("Appointments");
@@ -308,8 +268,6 @@ namespace CarCRM.Migrations
                     b.Navigation("Cars");
 
                     b.Navigation("ServiceRecords");
-
-                    b.Navigation("Vehicles");
                 });
 #pragma warning restore 612, 618
         }

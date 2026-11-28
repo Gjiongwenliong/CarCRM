@@ -1,0 +1,59 @@
+@page
+@model CarCRM.Pages.Reports.MaintenanceItemsModel
+@{
+    ViewData["Title"] = "Maintenance Items Report";
+}
+
+<div class="d-flex justify-content-between align-items-start gap-2 flex-wrap no-print">
+    <div>
+        <h1>Maintenance Items Report</h1>
+        <p class="text-muted mb-2">Browse this report or print/save as PDF in Edge.</p>
+    </div>
+    <div class="btn-group">
+        <a asp-page="/Reports/MaintenanceItems" class="btn btn-outline-secondary">Browse</a>
+        <button type="button" class="btn btn-primary" onclick="window.print()">Print / Save PDF</button>
+    </div>
+</div>
+
+<style>
+    .print-only { display: none; }
+    @@media print {
+        header, footer, .no-print { display: none !important; }
+        .print-only { display: block; }
+        .container { max-width: 100%; width: 100%; }
+    }
+</style>
+
+<h1 class="print-only">Maintenance Items Report</h1>
+<p class="text-muted">Generated: @Model.GeneratedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</p>
+
+<table class="table table-bordered table-sm">
+    <thead class="table-light">
+        <tr>
+            <th>Name</th>
+            <th>Raw Cost</th>
+            <th>Human Cost</th>
+            <th>Interval Mileage</th>
+            <th>Interval Months</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model.Items.Count == 0)
+        {
+            <tr><td colspan="5" class="text-center">No maintenance items found.</td></tr>
+        }
+        else
+        {
+            @foreach (var item in Model.Items)
+            {
+                <tr>
+                    <td>@item.Name</td>
+                    <td>@item.RawCost.ToString("0.00")</td>
+                    <td>@item.HumanCost.ToString("0.00")</td>
+                    <td>@(item.IntervalMileage?.ToString() ?? "-")</td>
+                    <td>@(item.IntervalMonths?.ToString() ?? "-")</td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>

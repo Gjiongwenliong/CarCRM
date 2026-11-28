@@ -1,0 +1,61 @@
+@page
+@model CarCRM.Pages.Reports.RemindersModel
+@{
+    ViewData["Title"] = "Reminders Report";
+}
+
+<div class="d-flex justify-content-between align-items-start gap-2 flex-wrap no-print">
+    <div>
+        <h1>Reminders Report</h1>
+        <p class="text-muted mb-2">Browse this report or print/save as PDF in Edge.</p>
+    </div>
+    <div class="btn-group">
+        <a asp-page="/Reports/Reminders" class="btn btn-outline-secondary">Browse</a>
+        <button type="button" class="btn btn-primary" onclick="window.print()">Print / Save PDF</button>
+    </div>
+</div>
+
+<style>
+    .print-only { display: none; }
+    @@media print {
+        header, footer, .no-print { display: none !important; }
+        .print-only { display: block; }
+        .container { max-width: 100%; width: 100%; }
+    }
+</style>
+
+<h1 class="print-only">Reminders Report</h1>
+<p class="text-muted">Generated: @Model.GeneratedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</p>
+
+<table class="table table-bordered table-sm">
+    <thead class="table-light">
+        <tr>
+            <th>Reminder Date</th>
+            <th>Service Item</th>
+            <th>Status</th>
+            <th>Car</th>
+            <th>Customer</th>
+            <th>Notes</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model.Items.Count == 0)
+        {
+            <tr><td colspan="6" class="text-center">No reminders found.</td></tr>
+        }
+        else
+        {
+            @foreach (var reminder in Model.Items)
+            {
+                <tr>
+                    <td>@reminder.ReminderDate.ToString("yyyy-MM-dd")</td>
+                    <td>@reminder.ServiceItem</td>
+                    <td>@reminder.Status</td>
+                    <td>@(reminder.Car?.DisplayName ?? "-")</td>
+                    <td>@(reminder.Car?.Customer?.Name ?? "-")</td>
+                    <td>@(string.IsNullOrWhiteSpace(reminder.Notes) ? "-" : reminder.Notes)</td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>

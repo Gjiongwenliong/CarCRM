@@ -1,0 +1,63 @@
+@page
+@model CarCRM.Pages.Reports.ServiceRecordsModel
+@{
+    ViewData["Title"] = "Service Records Report";
+}
+
+<div class="d-flex justify-content-between align-items-start gap-2 flex-wrap no-print">
+    <div>
+        <h1>Service Records Report</h1>
+        <p class="text-muted mb-2">Browse this report or print/save as PDF in Edge.</p>
+    </div>
+    <div class="btn-group">
+        <a asp-page="/Reports/ServiceRecords" class="btn btn-outline-secondary">Browse</a>
+        <button type="button" class="btn btn-primary" onclick="window.print()">Print / Save PDF</button>
+    </div>
+</div>
+
+<style>
+    .print-only { display: none; }
+    @@media print {
+        header, footer, .no-print { display: none !important; }
+        .print-only { display: block; }
+        .container { max-width: 100%; width: 100%; }
+    }
+</style>
+
+<h1 class="print-only">Service Records Report</h1>
+<p class="text-muted">Generated: @Model.GeneratedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</p>
+
+<table class="table table-bordered table-sm">
+    <thead class="table-light">
+        <tr>
+            <th>Service Date</th>
+            <th>Customer</th>
+            <th>Car</th>
+            <th>Maintenance Item</th>
+            <th>Mileage</th>
+            <th>Cost</th>
+            <th>Remarks</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model.Items.Count == 0)
+        {
+            <tr><td colspan="7" class="text-center">No service records found.</td></tr>
+        }
+        else
+        {
+            @foreach (var record in Model.Items)
+            {
+                <tr>
+                    <td>@record.ServiceDate.ToString("yyyy-MM-dd")</td>
+                    <td>@(record.Customer?.Name ?? record.Car.Customer?.Name ?? "-")</td>
+                    <td>@record.Car.DisplayName</td>
+                    <td>@record.MaintenanceItem.Name</td>
+                    <td>@record.Mileage</td>
+                    <td>@record.Cost.ToString("0.00")</td>
+                    <td>@(string.IsNullOrWhiteSpace(record.Remarks) ? "-" : record.Remarks)</td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>
