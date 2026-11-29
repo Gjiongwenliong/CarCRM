@@ -1,0 +1,75 @@
+@page
+@model CarCRM.Pages.Reports.ServiceRevenueReportModel
+@{
+    ViewData["Title"] = "Service Revenue Report";
+}
+
+<div class="d-flex justify-content-between align-items-start gap-2 flex-wrap no-print">
+    <div>
+        <h1>Service Revenue Report</h1>
+        <p class="text-muted mb-2">Browse this report or print/save as PDF in Edge.</p>
+    </div>
+    <div class="btn-group">
+        <a asp-page="/Reports/ServiceRevenueReport" class="btn btn-outline-secondary">Browse</a>
+        <button type="button" class="btn btn-primary" onclick="window.print()">Print / Save PDF</button>
+    </div>
+</div>
+
+<style>
+    .print-only { display: none; }
+    @@media print {
+        header, footer, .no-print { display: none !important; }
+        .print-only { display: block; }
+        .container { max-width: 100%; width: 100%; }
+    }
+</style>
+
+<h1 class="print-only">Service Revenue Report</h1>
+<p class="text-muted">Generated: @Model.GeneratedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</p>
+
+<table class="table table-bordered table-sm">
+    <thead class="table-light">
+        <tr>
+            <th>Service Date</th>
+            <th>Customer</th>
+            <th>Car</th>
+            <th>Maintenance Item</th>
+            <th>Revenue</th>
+            <th>Posted Cost</th>
+            <th>Part Cost</th>
+            <th>Labor Cost</th>
+            <th>Estimated Profit</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model.Items.Count == 0)
+        {
+            <tr><td colspan="9" class="text-center">No service revenue records found.</td></tr>
+        }
+        else
+        {
+            @foreach (var item in Model.Items)
+            {
+                <tr>
+                    <td>@item.ServiceDate.ToString("yyyy-MM-dd")</td>
+                    <td>@item.CustomerName</td>
+                    <td>@item.CarName</td>
+                    <td>@item.MaintenanceItemName</td>
+                    <td>@item.Revenue.ToString("0.00")</td>
+                    <td>@item.PostedCost.ToString("0.00")</td>
+                    <td>@item.PartCost.ToString("0.00")</td>
+                    <td>@item.LaborCost.ToString("0.00")</td>
+                    <td>@item.EstimatedProfit.ToString("0.00")</td>
+                </tr>
+            }
+            <tr class="table-light fw-bold">
+                <td colspan="4">TOTALS</td>
+                <td>@Model.TotalRevenue.ToString("0.00")</td>
+                <td>@Model.TotalPostedCost.ToString("0.00")</td>
+                <td>@Model.TotalPartCost.ToString("0.00")</td>
+                <td>@Model.TotalLaborCost.ToString("0.00")</td>
+                <td>@Model.TotalEstimatedProfit.ToString("0.00")</td>
+            </tr>
+        }
+    </tbody>
+</table>

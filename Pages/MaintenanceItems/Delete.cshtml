@@ -15,6 +15,12 @@ else
         <h4>@Model.MaintenanceItem.Name</h4>
         <hr />
         <dl class="row">
+            <dt class="col-sm-2">Raw Cost</dt>
+            <dd class="col-sm-10">@Model.MaintenanceItem.RawCost.ToString("0.00")</dd>
+
+            <dt class="col-sm-2">Human Cost</dt>
+            <dd class="col-sm-10">@Model.MaintenanceItem.HumanCost.ToString("0.00")</dd>
+
             <dt class="col-sm-2">Interval Mileage</dt>
             <dd class="col-sm-10">@Model.MaintenanceItem.IntervalMileage</dd>
 

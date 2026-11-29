@@ -15,6 +15,8 @@
     <thead>
         <tr>
             <th>Name</th>
+            <th>Raw Cost</th>
+            <th>Human Cost</th>
             <th>Interval Mileage</th>
             <th>Interval Months</th>
             <th></th>
@@ -25,6 +27,8 @@
 {
         <tr>
             <td>@item.Name</td>
+            <td>@item.RawCost.ToString("0.00")</td>
+            <td>@item.HumanCost.ToString("0.00")</td>
             <td>@item.IntervalMileage</td>
             <td>@item.IntervalMonths</td>
             <td>
