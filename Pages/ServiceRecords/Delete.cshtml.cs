@@ -44,6 +44,13 @@ public class DeleteModel(CarCRMContext context) : PageModel
             return NotFound();
         }
 
+        var revenue = await _context.ServiceRevenues
+            .FirstOrDefaultAsync(r => r.ServiceRecordId == serviceRecord.Id);
+        if (revenue != null)
+        {
+            _context.ServiceRevenues.Remove(revenue);
+        }
+
         _context.ServiceRecords.Remove(serviceRecord);
         await _context.SaveChangesAsync();
 

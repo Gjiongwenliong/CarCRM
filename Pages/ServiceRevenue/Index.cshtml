@@ -11,35 +11,42 @@
     <div class="alert alert-success">@Model.StatusMessage</div>
 }
 
-<form method="post" class="mb-3">
-    <button type="submit" asp-page-handler="Generate" class="btn btn-primary">
-        Generate Missing Revenue
-    </button>
-    <button type="submit" asp-page-handler="Sync" class="btn btn-outline-primary">
-        Sync From Service Records
-    </button>
-</form>
+<p class="text-muted">
+    Revenue records are created automatically from saved service transactions and can be edited or deleted.
+</p>
 
 <div class="row g-2 mb-3">
-    <div class="col-md-3">
+    <div class="col-md-4">
         <div class="card"><div class="card-body">
             <div class="text-muted">Total Posted Cost</div>
             <div class="h5 mb-0">@Model.TotalPostedCost.ToString("0.00")</div>
         </div></div>
     </div>
-    <div class="col-md-3">
+    <div class="col-md-4">
         <div class="card"><div class="card-body">
             <div class="text-muted">Total Revenue</div>
             <div class="h5 mb-0">@Model.TotalRevenue.ToString("0.00")</div>
         </div></div>
     </div>
-    <div class="col-md-3">
+    <div class="col-md-4">
+        <div class="card"><div class="card-body">
+            <div class="text-muted">Total Parts Cost</div>
+            <div class="h5 mb-0">@Model.TotalPartCost.ToString("0.00")</div>
+        </div></div>
+    </div>
+    <div class="col-md-4">
+        <div class="card"><div class="card-body">
+            <div class="text-muted">Total Labor Cost</div>
+            <div class="h5 mb-0">@Model.TotalLaborCost.ToString("0.00")</div>
+        </div></div>
+    </div>
+    <div class="col-md-4">
         <div class="card"><div class="card-body">
             <div class="text-muted">Total Estimated Expense</div>
             <div class="h5 mb-0">@Model.TotalEstimatedExpense.ToString("0.00")</div>
         </div></div>
     </div>
-    <div class="col-md-3">
+    <div class="col-md-4">
         <div class="card"><div class="card-body">
             <div class="text-muted">Total Profit</div>
             <div class="h5 mb-0">@Model.TotalEstimatedProfit.ToString("0.00")</div>
@@ -56,6 +63,8 @@
             <th>Maintenance Item</th>
             <th>Posted Cost</th>
             <th>Revenue</th>
+            <th>Parts Cost</th>
+            <th>Labor Cost</th>
             <th>Estimated Expense</th>
             <th>Profit</th>
             <th></th>
@@ -64,7 +73,7 @@
     <tbody>
     @if (Model.Items.Count == 0)
     {
-        <tr><td colspan="9" class="text-center">No revenue records found.</td></tr>
+        <tr><td colspan="11" class="text-center">No revenue records found.</td></tr>
     }
     else
     {
@@ -77,6 +86,8 @@
                 <td>@item.MaintenanceItemName</td>
                 <td>@item.PostedCost.ToString("0.00")</td>
                 <td>@item.Revenue.ToString("0.00")</td>
+                <td>@item.PartCost.ToString("0.00")</td>
+                <td>@item.LaborCost.ToString("0.00")</td>
                 <td>@item.EstimatedExpense.ToString("0.00")</td>
                 <td>@item.EstimatedProfit.ToString("0.00")</td>
                 <td>

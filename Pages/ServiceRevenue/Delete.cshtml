@@ -9,6 +9,12 @@
     <dd class="col-sm-9">@Model.ServiceRevenue.ServiceDate.ToString("yyyy-MM-dd")</dd>
     <dt class="col-sm-3">Posted Cost</dt>
     <dd class="col-sm-9">@Model.ServiceRevenue.PostedCost.ToString("0.00")</dd>
+    <dt class="col-sm-3">Parts Cost</dt>
+    <dd class="col-sm-9">@Model.ServiceRevenue.PartCost.ToString("0.00")</dd>
+    <dt class="col-sm-3">Labor Cost</dt>
+    <dd class="col-sm-9">@Model.ServiceRevenue.LaborCost.ToString("0.00")</dd>
+    <dt class="col-sm-3">Estimated Expense</dt>
+    <dd class="col-sm-9">@Model.ServiceRevenue.EstimatedExpense.ToString("0.00")</dd>
     <dt class="col-sm-3">Estimated Profit</dt>
     <dd class="col-sm-9">@Model.ServiceRevenue.EstimatedProfit.ToString("0.00")</dd>
 </dl>

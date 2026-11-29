@@ -219,8 +219,14 @@ namespace CarCRM.Migrations
                     b.Property<decimal>("EstimatedProfit")
                         .HasColumnType("TEXT");
 
+                    b.Property<decimal>("LaborCost")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("MaintenanceItemName")
                         .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("PartCost")
                         .HasColumnType("TEXT");
 
                     b.Property<decimal>("PostedCost")

@@ -45,11 +45,23 @@ public class EditModel(CarCRMContext context) : PageModel
 
         var selectedCar = await _context.Cars
             .AsNoTracking()
+            .Include(c => c.Customer)
             .FirstOrDefaultAsync(c => c.Id == ServiceRecord.CarId);
 
         if (selectedCar == null)
         {
             ModelState.AddModelError("ServiceRecord.CarId", "Please select a valid car.");
+            await LoadSelectListsAsync();
+            return Page();
+        }
+
+        var hasMaintenanceItem = await _context.MaintenanceItems
+            .AsNoTracking()
+            .AnyAsync(m => m.Id == ServiceRecord.MaintenanceItemId);
+
+        if (!hasMaintenanceItem)
+        {
+            ModelState.AddModelError("ServiceRecord.MaintenanceItemId", "Please select a valid maintenance item.");
             await LoadSelectListsAsync();
             return Page();
         }
@@ -71,6 +83,35 @@ public class EditModel(CarCRMContext context) : PageModel
 
             throw;
         }
+
+        var updatedRecord = await _context.ServiceRecords
+            .AsNoTracking()
+            .Include(s => s.Car)
+            .ThenInclude(c => c.Customer)
+            .Include(s => s.Customer)
+            .Include(s => s.MaintenanceItem)
+            .FirstOrDefaultAsync(s => s.Id == ServiceRecord.Id);
+
+        if (updatedRecord == null)
+        {
+            return NotFound();
+        }
+
+        var revenue = await _context.ServiceRevenues
+            .FirstOrDefaultAsync(r => r.ServiceRecordId == updatedRecord.Id);
+
+        if (revenue == null)
+        {
+            revenue = new CarCRM.Models.ServiceRevenue
+            {
+                ServiceRecordId = updatedRecord.Id,
+                Revenue = updatedRecord.Cost
+            };
+            _context.ServiceRevenues.Add(revenue);
+        }
+
+        ServiceRevenueMapping.ApplyFromServiceRecord(revenue, updatedRecord);
+        await _context.SaveChangesAsync();
 
         return RedirectToPage("./Index");
     }

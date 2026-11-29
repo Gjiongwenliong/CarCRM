@@ -32,6 +32,7 @@ public class CreateModel(CarCRMContext context) : PageModel
 
         var selectedCar = await _context.Cars
             .AsNoTracking()
+            .Include(c => c.Customer)
             .FirstOrDefaultAsync(c => c.Id == ServiceRecord.CarId);
 
         if (selectedCar == null)
@@ -41,8 +42,41 @@ public class CreateModel(CarCRMContext context) : PageModel
             return Page();
         }
 
+        var hasMaintenanceItem = await _context.MaintenanceItems
+            .AsNoTracking()
+            .AnyAsync(m => m.Id == ServiceRecord.MaintenanceItemId);
+
+        if (!hasMaintenanceItem)
+        {
+            ModelState.AddModelError("ServiceRecord.MaintenanceItemId", "Please select a valid maintenance item.");
+            await LoadSelectListsAsync();
+            return Page();
+        }
+
         ServiceRecord.IdCustomer = selectedCar.IdCustomer;
         _context.ServiceRecords.Add(ServiceRecord);
+        await _context.SaveChangesAsync();
+
+        var createdRecord = await _context.ServiceRecords
+            .AsNoTracking()
+            .Include(s => s.Car)
+            .ThenInclude(c => c.Customer)
+            .Include(s => s.Customer)
+            .Include(s => s.MaintenanceItem)
+            .FirstOrDefaultAsync(s => s.Id == ServiceRecord.Id);
+
+        if (createdRecord == null)
+        {
+            return NotFound();
+        }
+
+        var revenue = new CarCRM.Models.ServiceRevenue
+        {
+            ServiceRecordId = createdRecord.Id,
+            Revenue = createdRecord.Cost
+        };
+        ServiceRevenueMapping.ApplyFromServiceRecord(revenue, createdRecord);
+        _context.ServiceRevenues.Add(revenue);
         await _context.SaveChangesAsync();
 
         return RedirectToPage("./Index");

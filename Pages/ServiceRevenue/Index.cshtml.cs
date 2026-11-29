@@ -13,6 +13,8 @@ public class IndexModel(CarCRMContext context) : PageModel
     public IList<CarCRM.Models.ServiceRevenue> Items { get; private set; } = [];
     public decimal TotalPostedCost { get; private set; }
     public decimal TotalRevenue { get; private set; }
+    public decimal TotalPartCost { get; private set; }
+    public decimal TotalLaborCost { get; private set; }
     public decimal TotalEstimatedExpense { get; private set; }
     public decimal TotalEstimatedProfit { get; private set; }
     [TempData]
@@ -44,9 +46,13 @@ public class IndexModel(CarCRMContext context) : PageModel
         {
             var revenue = existingByRecord.TryGetValue(record.Id, out var found)
                 ? found
-                : new CarCRM.Models.ServiceRevenue { ServiceRecordId = record.Id };
+                : new CarCRM.Models.ServiceRevenue
+                {
+                    ServiceRecordId = record.Id,
+                    Revenue = record.Cost
+                };
 
-            ApplyServiceRecord(revenue, record);
+            ServiceRevenueMapping.ApplyFromServiceRecord(revenue, record);
 
             if (revenue.Id == 0)
             {
@@ -72,8 +78,12 @@ public class IndexModel(CarCRMContext context) : PageModel
             .Where(record => !existingIds.Contains(record.Id))
             .Select(record =>
             {
-                var revenue = new CarCRM.Models.ServiceRevenue { ServiceRecordId = record.Id };
-                ApplyServiceRecord(revenue, record);
+                var revenue = new CarCRM.Models.ServiceRevenue
+                {
+                    ServiceRecordId = record.Id,
+                    Revenue = record.Cost
+                };
+                ServiceRevenueMapping.ApplyFromServiceRecord(revenue, record);
                 return revenue;
             })
             .ToList();
@@ -99,17 +109,6 @@ public class IndexModel(CarCRMContext context) : PageModel
             .ToListAsync();
     }
 
-    private static void ApplyServiceRecord(CarCRM.Models.ServiceRevenue revenue, ServiceRecord record)
-    {
-        revenue.ServiceDate = record.ServiceDate;
-        revenue.PostedCost = record.Cost;
-        revenue.EstimatedExpense = record.MaintenanceItem.RawCost + record.MaintenanceItem.HumanCost;
-        revenue.EstimatedProfit = revenue.Revenue - revenue.PostedCost;
-        revenue.CustomerName = record.Customer?.Name ?? record.Car.Customer?.Name ?? "-";
-        revenue.CarName = record.Car.DisplayName;
-        revenue.MaintenanceItemName = record.MaintenanceItem.Name;
-    }
-
     private async Task LoadAsync()
     {
         Items = await _context.ServiceRevenues
@@ -119,6 +118,8 @@ public class IndexModel(CarCRMContext context) : PageModel
 
         TotalPostedCost = Items.Sum(i => i.PostedCost);
         TotalRevenue = Items.Sum(i => i.Revenue);
+        TotalPartCost = Items.Sum(i => i.PartCost);
+        TotalLaborCost = Items.Sum(i => i.LaborCost);
         TotalEstimatedExpense = Items.Sum(i => i.EstimatedExpense);
         TotalEstimatedProfit = Items.Sum(i => i.EstimatedProfit);
     }

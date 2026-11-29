@@ -1,4 +1,5 @@
 using CarCRM.Data;
+using CarCRM.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
@@ -44,6 +45,9 @@ public class EditModel(CarCRMContext context) : PageModel
 
         var serviceRecord = await _context.ServiceRecords
             .AsNoTracking()
+            .Include(s => s.Car)
+            .ThenInclude(c => c.Customer)
+            .Include(s => s.Customer)
             .Include(s => s.MaintenanceItem)
             .FirstOrDefaultAsync(s => s.Id == revenue.ServiceRecordId);
 
@@ -52,12 +56,8 @@ public class EditModel(CarCRMContext context) : PageModel
             return NotFound();
         }
 
-        revenue.ServiceDate = serviceRecord.ServiceDate;
-        revenue.PostedCost = serviceRecord.Cost;
-        revenue.EstimatedExpense = serviceRecord.MaintenanceItem.RawCost +
-                                   serviceRecord.MaintenanceItem.HumanCost;
         revenue.Revenue = ServiceRevenue.Revenue;
-        revenue.EstimatedProfit = revenue.Revenue - revenue.PostedCost;
+        ServiceRevenueMapping.ApplyFromServiceRecord(revenue, serviceRecord);
 
         try
         {

@@ -22,7 +22,7 @@
     </div>
     <div class="mb-3">
         <label asp-for="ServiceRevenue.ServiceDate" class="form-label"></label>
-        <input asp-for="ServiceRevenue.ServiceDate" type="date" class="form-control" />
+        <input asp-for="ServiceRevenue.ServiceDate" type="date" class="form-control" readonly />
     </div>
     <div class="mb-3">
         <label asp-for="ServiceRevenue.PostedCost" class="form-label"></label>
@@ -35,8 +35,18 @@
         <span class="text-muted">Actual revenue received for this service.</span>
     </div>
     <div class="mb-3">
+        <label asp-for="ServiceRevenue.PartCost" class="form-label"></label>
+        <input asp-for="ServiceRevenue.PartCost" class="form-control" readonly />
+        <span class="text-muted">Parts cost is read from the linked maintenance item.</span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="ServiceRevenue.LaborCost" class="form-label"></label>
+        <input asp-for="ServiceRevenue.LaborCost" class="form-control" readonly />
+        <span class="text-muted">Labor cost is read from the linked maintenance item.</span>
+    </div>
+    <div class="mb-3">
         <label asp-for="ServiceRevenue.EstimatedExpense" class="form-label"></label>
-        <input asp-for="ServiceRevenue.EstimatedExpense" class="form-control" />
+        <input asp-for="ServiceRevenue.EstimatedExpense" class="form-control" readonly />
     </div>
 
     <button type="submit" class="btn btn-primary">Save</button>

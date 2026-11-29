@@ -7,6 +7,8 @@ public class ServiceRevenue
     public DateTime ServiceDate { get; set; }
     public decimal PostedCost { get; set; }
     public decimal Revenue { get; set; }
+    public decimal PartCost { get; set; }
+    public decimal LaborCost { get; set; }
     public decimal EstimatedExpense { get; set; }
     public decimal EstimatedProfit { get; set; }
     public string CustomerName { get; set; } = "-";
