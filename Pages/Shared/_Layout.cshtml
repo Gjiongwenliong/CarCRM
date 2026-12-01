@@ -31,6 +31,15 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-page="/MaintenanceItems/Index">Maintenance Items</a>
                         </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle text-dark" href="#" id="partsPurchaseMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                Parts Purchase
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="partsPurchaseMenu">
+                                <li><a class="dropdown-item" asp-area="" asp-page="/PartsPurchase/Ordersheetfill">Order Sheet Fill</a></li>
+                                <li><a class="dropdown-item" asp-area="" asp-page="/PartsPurchase/PurchaseonOrder">Purchase On Order</a></li>
+                            </ul>
+                        </li>
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-page="/ServiceRecords/Index">Service Records</a>
                         </li>

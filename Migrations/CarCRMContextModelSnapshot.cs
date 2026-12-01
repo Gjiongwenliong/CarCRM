@@ -125,9 +125,48 @@ namespace CarCRM.Migrations
                     b.Property<decimal>("RawCost")
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("Stock")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("SuggestedServiceCost")
+                        .HasColumnType("TEXT");
+
                     b.HasKey("Id");
 
                     b.ToTable("MaintenanceItems");
+                });
+
+            modelBuilder.Entity("CarCRM.Models.PartsPurchase", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("MaintenanceItemId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("OrderNumber")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("PurchasedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MaintenanceItemId");
+
+                    b.HasIndex("OrderNumber");
+
+                    b.ToTable("PartsPurchases");
                 });
 
             modelBuilder.Entity("CarCRM.Models.Reminder", b =>
@@ -275,6 +314,17 @@ namespace CarCRM.Migrations
                     b.Navigation("Customer");
                 });
 
+            modelBuilder.Entity("CarCRM.Models.PartsPurchase", b =>
+                {
+                    b.HasOne("CarCRM.Models.MaintenanceItem", "MaintenanceItem")
+                        .WithMany("PartsPurchases")
+                        .HasForeignKey("MaintenanceItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("MaintenanceItem");
+                });
+
             modelBuilder.Entity("CarCRM.Models.Reminder", b =>
                 {
                     b.HasOne("CarCRM.Models.Car", "Car")
@@ -318,6 +368,11 @@ namespace CarCRM.Migrations
                     b.Navigation("Cars");
 
                     b.Navigation("ServiceRecords");
+                });
+
+            modelBuilder.Entity("CarCRM.Models.MaintenanceItem", b =>
+                {
+                    b.Navigation("PartsPurchases");
                 });
 #pragma warning restore 612, 618
         }

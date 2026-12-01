@@ -17,8 +17,14 @@
             <th>Name</th>
             <th>Raw Cost</th>
             <th>Human Cost</th>
+            <th>Suggested Price</th>
+            <th>Total Cost</th>
+            <th>Profit</th>
+            <th>Profit Margin</th>
             <th>Interval Mileage</th>
             <th>Interval Months</th>
+            <th>Stock</th>
+            <th>Status</th>
             <th></th>
         </tr>
     </thead>
@@ -29,8 +35,23 @@
             <td>@item.Name</td>
             <td>@item.RawCost.ToString("0.00")</td>
             <td>@item.HumanCost.ToString("0.00")</td>
+            <td>@item.SuggestedServiceCost.ToString("0.00")</td>
+            <td>@item.TotalCost.ToString("0.00")</td>
+            <td>@item.Profit.ToString("0.00")</td>
+            <td>@item.ProfitMargin.ToString("P0")</td>
             <td>@item.IntervalMileage</td>
             <td>@item.IntervalMonths</td>
+            <td>@item.Stock</td>
+            <td>
+                @if (item.NeedsRestock)
+                {
+                    <span class="badge bg-danger">Restock Needed</span>
+                }
+                else
+                {
+                    <span class="badge bg-success">Available</span>
+                }
+            </td>
             <td>
                 <a asp-page="./Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Edit</a>
                 <a asp-page="./Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger">Delete</a>

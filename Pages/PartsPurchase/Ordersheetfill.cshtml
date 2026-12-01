@@ -1,0 +1,73 @@
+@page
+@model CarCRM.Pages.PartsPurchase.OrdersheetfillModel
+@{
+    ViewData["Title"] = "Order Sheet Fill";
+}
+
+<h1>Order Sheet Fill</h1>
+<p class="text-muted">Fill required amount per maintenance item. The system purchases only the shortage and updates stock.</p>
+
+@if (!string.IsNullOrWhiteSpace(Model.StatusMessage))
+{
+    <div class="alert alert-info">@Model.StatusMessage</div>
+}
+
+@if (!ModelState.IsValid)
+{
+    <div class="alert alert-danger" asp-validation-summary="All"></div>
+}
+
+<table class="table table-striped table-bordered align-middle">
+    <thead>
+        <tr>
+            <th>Item</th>
+            <th>Current Stock</th>
+            <th>Order Number</th>
+            <th>Requirement Amount</th>
+            <th>Suggested Purchase</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+    @if (Model.MaintenanceItems.Count == 0)
+    {
+        <tr>
+            <td colspan="6" class="text-center">No maintenance items found.</td>
+        </tr>
+    }
+    else
+    {
+        @foreach (var item in Model.MaintenanceItems)
+        {
+            var formId = $"fulfill-form-{item.Id}";
+            var defaultRequirement = item.Stock < 0 ? 0 : item.Stock;
+            <tr>
+                <td>
+                    <strong>@item.Name</strong><br />
+                    <small class="text-muted">ID: @item.Id</small>
+                </td>
+                <td>@item.Stock</td>
+                <td>
+                    <input class="form-control" name="orderNumber" placeholder="PO-2026-001" form="@formId" />
+                </td>
+                <td>
+                    <input class="form-control" type="number" min="0" name="requirementAmount" value="@defaultRequirement" required form="@formId" />
+                </td>
+                <td>
+                    <span class="text-muted">Calculated on submit</span>
+                </td>
+                <td>
+                    <form id="@formId" method="post" asp-page-handler="Fulfill">
+                        <input type="hidden" name="maintenanceItemId" value="@item.Id" />
+                    </form>
+                    <button type="submit" class="btn btn-primary btn-sm" form="@formId">Fulfill</button>
+                </td>
+            </tr>
+        }
+    }
+    </tbody>
+</table>
+
+<p>
+    <a asp-page="/MaintenanceItems/Index" class="btn btn-secondary">Back to Maintenance Items</a>
+</p>

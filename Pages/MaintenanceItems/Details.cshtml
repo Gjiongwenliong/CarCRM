@@ -14,11 +14,38 @@
         <dt class="col-sm-3">Human Cost</dt>
         <dd class="col-sm-9">@Model.MaintenanceItem.HumanCost.ToString("0.00")</dd>
 
+        <dt class="col-sm-3">Suggested Price</dt>
+        <dd class="col-sm-9">@Model.MaintenanceItem.SuggestedServiceCost.ToString("0.00")</dd>
+
+        <dt class="col-sm-3">Total Cost</dt>
+        <dd class="col-sm-9">@Model.MaintenanceItem.TotalCost.ToString("0.00")</dd>
+
+        <dt class="col-sm-3">Profit</dt>
+        <dd class="col-sm-9">@Model.MaintenanceItem.Profit.ToString("0.00")</dd>
+
+        <dt class="col-sm-3">Profit Margin</dt>
+        <dd class="col-sm-9">@Model.MaintenanceItem.ProfitMargin.ToString("P0")</dd>
+
         <dt class="col-sm-3">Interval Mileage</dt>
         <dd class="col-sm-9">@Model.MaintenanceItem.IntervalMileage</dd>
 
         <dt class="col-sm-3">Interval Months</dt>
         <dd class="col-sm-9">@Model.MaintenanceItem.IntervalMonths</dd>
+
+        <dt class="col-sm-3">Stock</dt>
+        <dd class="col-sm-9">@Model.MaintenanceItem.Stock</dd>
+
+        <dt class="col-sm-3">Stock Status</dt>
+        <dd class="col-sm-9">
+            @if (Model.MaintenanceItem.NeedsRestock)
+            {
+                <span class="badge bg-danger">Restock Needed</span>
+            }
+            else
+            {
+                <span class="badge bg-success">Available</span>
+            }
+        </dd>
     </dl>
 </div>
 

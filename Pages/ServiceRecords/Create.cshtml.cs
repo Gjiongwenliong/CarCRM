@@ -42,18 +42,28 @@ public class CreateModel(CarCRMContext context) : PageModel
             return Page();
         }
 
-        var hasMaintenanceItem = await _context.MaintenanceItems
-            .AsNoTracking()
-            .AnyAsync(m => m.Id == ServiceRecord.MaintenanceItemId);
+        var maintenanceItem = await _context.MaintenanceItems
+            .FirstOrDefaultAsync(m => m.Id == ServiceRecord.MaintenanceItemId);
 
-        if (!hasMaintenanceItem)
+        if (maintenanceItem == null)
         {
             ModelState.AddModelError("ServiceRecord.MaintenanceItemId", "Please select a valid maintenance item.");
             await LoadSelectListsAsync();
             return Page();
         }
 
+        if (maintenanceItem.Stock <= 0)
+        {
+            ModelState.AddModelError("ServiceRecord.MaintenanceItemId", "Selected maintenance item is out of stock. Please purchase parts first.");
+            await LoadSelectListsAsync();
+            return Page();
+        }
+
         ServiceRecord.IdCustomer = selectedCar.IdCustomer;
+
+        // Consume one part for each created service record.
+        maintenanceItem.Stock -= 1;
+
         _context.ServiceRecords.Add(ServiceRecord);
         await _context.SaveChangesAsync();
 

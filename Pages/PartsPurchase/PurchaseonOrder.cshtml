@@ -1,0 +1,70 @@
+@page
+@model CarCRM.Pages.PartsPurchase.PurchaseonOrderModel
+@{
+    ViewData["Title"] = "Purchase On Order";
+}
+
+<h1>Purchase On Order</h1>
+<p class="text-muted">Enter ordered quantities to redeem inventory from maintenance item stock.</p>
+
+@if (!string.IsNullOrWhiteSpace(Model.StatusMessage))
+{
+    <div class="alert alert-success">@Model.StatusMessage</div>
+}
+
+@if (!ModelState.IsValid)
+{
+    <div class="alert alert-danger" asp-validation-summary="All"></div>
+}
+
+<form method="post">
+    <div class="mb-3">
+        <label asp-for="Input.OrderNumber" class="form-label">Order Number</label>
+        <input asp-for="Input.OrderNumber" class="form-control" placeholder="PO-2026-001" />
+        <span asp-validation-for="Input.OrderNumber" class="text-danger"></span>
+    </div>
+
+    <table class="table table-striped table-bordered align-middle">
+        <thead>
+            <tr>
+                <th>Maintenance Item</th>
+                <th>Current Stock</th>
+                <th>Ordered Quantity (Redeem)</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Input.Lines.Count == 0)
+            {
+                <tr>
+                    <td colspan="3" class="text-center">No maintenance items found.</td>
+                </tr>
+            }
+            else
+            {
+                for (var i = 0; i < Model.Input.Lines.Count; i++)
+                {
+                    <tr>
+                        <td>
+                            @Model.Input.Lines[i].MaintenanceItemName
+                            <input type="hidden" asp-for="Input.Lines[i].MaintenanceItemId" />
+                            <input type="hidden" asp-for="Input.Lines[i].MaintenanceItemName" />
+                            <input type="hidden" asp-for="Input.Lines[i].CurrentStock" />
+                        </td>
+                        <td>@Model.Input.Lines[i].CurrentStock</td>
+                        <td>
+                            <input asp-for="Input.Lines[i].OrderedQuantity" class="form-control" type="number" min="0" />
+                            <span asp-validation-for="Input.Lines[i].OrderedQuantity" class="text-danger"></span>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+
+    <button type="submit" class="btn btn-primary">Redeem Stock</button>
+    <a asp-page="/MaintenanceItems/Index" class="btn btn-secondary">Back to Maintenance Items</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
