@@ -1,4 +1,5 @@
 using CarCRM.Data;
+using CarCRM.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
@@ -29,18 +30,18 @@ public class PurchaseonOrderModel : PageModel
 	{
 		if (Input.Lines.Count == 0)
 		{
-			ModelState.AddModelError(string.Empty, "No maintenance items found for redemption.");
+			ModelState.AddModelError(string.Empty, "No maintenance items found.");
 			await BuildInputLinesAsync();
 			return Page();
 		}
 
 		var requested = Input.Lines
-			.Where(l => l.OrderedQuantity > 0)
-			.ToDictionary(l => l.MaintenanceItemId, l => l.OrderedQuantity);
+			.Where(l => l.PurchasedQuantity > 0)
+			.ToDictionary(l => l.MaintenanceItemId, l => l.PurchasedQuantity);
 
 		if (requested.Count == 0)
 		{
-			ModelState.AddModelError(string.Empty, "Please enter at least one ordered quantity greater than 0.");
+			ModelState.AddModelError(string.Empty, "Please enter at least one purchased quantity greater than 0.");
 			await BuildInputLinesAsync();
 			return Page();
 		}
@@ -57,41 +58,57 @@ public class PurchaseonOrderModel : PageModel
 			return Page();
 		}
 
-		var errors = new List<string>();
-		foreach (var item in items)
+		using var transaction = await _context.Database.BeginTransactionAsync();
+		try
 		{
-			var redeemQuantity = requested[item.Id];
-			if (redeemQuantity > item.Stock)
+			var totalPurchased = 0;
+			var purchaseRecords = new List<CarCRM.Models.PartsPurchase>();
+
+			foreach (var item in items)
 			{
-				errors.Add($"{item.Name}: ordered quantity {redeemQuantity} exceeds stock {item.Stock}.");
+				var purchaseQuantity = requested[item.Id];
+				
+				// Create purchase record
+				var purchase = new CarCRM.Models.PartsPurchase
+				{
+					OrderNumber = string.IsNullOrWhiteSpace(Input.OrderNumber) ? "N/A" : Input.OrderNumber.Trim(),
+					Quantity = purchaseQuantity,
+					MaintenanceItemId = item.Id,
+					PurchasedAtUtc = DateTime.UtcNow,
+					Note = Input.Note
+				};
+
+				purchaseRecords.Add(purchase);
+				_context.PartsPurchases.Add(purchase);
+				totalPurchased += purchaseQuantity;
 			}
+
+			await _context.SaveChangesAsync();
+
+			// After saving purchase records, increment stock for all items
+			foreach (var item in items)
+			{
+				var purchaseQuantity = requested[item.Id];
+				item.Stock += purchaseQuantity;
+			}
+
+			await _context.SaveChangesAsync();
+
+			// Commit transaction
+			await transaction.CommitAsync();
+
+			var orderNo = string.IsNullOrWhiteSpace(Input.OrderNumber) ? "N/A" : Input.OrderNumber.Trim();
+			StatusMessage = $"Purchase Order {orderNo} processed successfully. Added {totalPurchased} unit(s) to stock across {items.Count} maintenance item(s).";
+
+			return RedirectToPage();
 		}
-
-		if (errors.Count > 0)
+		catch (Exception ex)
 		{
-			foreach (var error in errors)
-			{
-				ModelState.AddModelError(string.Empty, error);
-			}
-
-			await BuildInputLinesAsync(Input.Lines.ToDictionary(l => l.MaintenanceItemId, l => l.OrderedQuantity));
+			await transaction.RollbackAsync();
+			ModelState.AddModelError(string.Empty, $"An error occurred while processing the purchase order: {ex.Message}");
+			await BuildInputLinesAsync(Input.Lines.ToDictionary(l => l.MaintenanceItemId, l => l.PurchasedQuantity));
 			return Page();
 		}
-
-		var totalRedeemed = 0;
-		foreach (var item in items)
-		{
-			var redeemQuantity = requested[item.Id];
-			item.Stock -= redeemQuantity;
-			totalRedeemed += redeemQuantity;
-		}
-
-		await _context.SaveChangesAsync();
-
-		var orderNo = string.IsNullOrWhiteSpace(Input.OrderNumber) ? "N/A" : Input.OrderNumber.Trim();
-		StatusMessage = $"Order {orderNo} processed. Redeemed {totalRedeemed} unit(s) from stock across {items.Count} maintenance item(s).";
-
-		return RedirectToPage();
 	}
 
 	private async Task BuildInputLinesAsync(Dictionary<int, int>? existingQuantities = null)
@@ -107,7 +124,7 @@ public class PurchaseonOrderModel : PageModel
 			MaintenanceItemId = item.Id,
 			MaintenanceItemName = item.Name,
 			CurrentStock = item.Stock,
-			OrderedQuantity = existingQuantities != null && existingQuantities.TryGetValue(item.Id, out var qty) ? qty : 0
+			PurchasedQuantity = existingQuantities != null && existingQuantities.TryGetValue(item.Id, out var qty) ? qty : 0
 		}).ToList();
 	}
 }

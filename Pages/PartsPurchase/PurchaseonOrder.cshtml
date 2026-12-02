@@ -1,11 +1,11 @@
 @page
 @model CarCRM.Pages.PartsPurchase.PurchaseonOrderModel
 @{
-    ViewData["Title"] = "Purchase On Order";
+    ViewData["Title"] = "Purchase Order";
 }
 
-<h1>Purchase On Order</h1>
-<p class="text-muted">Enter ordered quantities to redeem inventory from maintenance item stock.</p>
+<h1>Purchase Order</h1>
+<p class="text-muted">Enter purchased quantities to increase inventory stock for maintenance items.</p>
 
 @if (!string.IsNullOrWhiteSpace(Model.StatusMessage))
 {
@@ -19,9 +19,15 @@
 
 <form method="post">
     <div class="mb-3">
-        <label asp-for="Input.OrderNumber" class="form-label">Order Number</label>
+        <label asp-for="Input.OrderNumber" class="form-label">Purchase Order Number</label>
         <input asp-for="Input.OrderNumber" class="form-control" placeholder="PO-2026-001" />
         <span asp-validation-for="Input.OrderNumber" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Input.Note" class="form-label">Notes (Optional)</label>
+        <textarea asp-for="Input.Note" class="form-control" rows="3" placeholder="Add any purchase notes..."></textarea>
+        <span asp-validation-for="Input.Note" class="text-danger"></span>
     </div>
 
     <table class="table table-striped table-bordered align-middle">
@@ -29,7 +35,7 @@
             <tr>
                 <th>Maintenance Item</th>
                 <th>Current Stock</th>
-                <th>Ordered Quantity (Redeem)</th>
+                <th>Purchase Quantity</th>
             </tr>
         </thead>
         <tbody>
@@ -52,8 +58,8 @@
                         </td>
                         <td>@Model.Input.Lines[i].CurrentStock</td>
                         <td>
-                            <input asp-for="Input.Lines[i].OrderedQuantity" class="form-control" type="number" min="0" />
-                            <span asp-validation-for="Input.Lines[i].OrderedQuantity" class="text-danger"></span>
+                            <input asp-for="Input.Lines[i].PurchasedQuantity" class="form-control" type="number" min="0" />
+                            <span asp-validation-for="Input.Lines[i].PurchasedQuantity" class="text-danger"></span>
                         </td>
                     </tr>
                 }
@@ -61,7 +67,7 @@
         </tbody>
     </table>
 
-    <button type="submit" class="btn btn-primary">Redeem Stock</button>
+    <button type="submit" class="btn btn-primary">Create Purchase Order</button>
     <a asp-page="/MaintenanceItems/Index" class="btn btn-secondary">Back to Maintenance Items</a>
 </form>
 
