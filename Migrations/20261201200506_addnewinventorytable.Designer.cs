@@ -12,7 +12,7 @@ namespace CarCRM.Migrations
 {
     [DbContext(typeof(CarCRMContext))]
     [Migration("20261201200506_addnewinventorytable")]
-    partial class addnewinventorytable
+    partial class AddNewInventoryTable
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

@@ -12,7 +12,7 @@ namespace CarCRM.Migrations
 {
     [DbContext(typeof(CarCRMContext))]
     [Migration("20261201193850_newaddunknownmigrate")]
-    partial class newaddunknownmigrate
+    partial class NewAddUnknownMigrate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

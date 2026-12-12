@@ -5,7 +5,7 @@
 namespace CarCRM.Migrations
 {
     /// <inheritdoc />
-    public partial class newaddunknownmigrate : Migration
+    public partial class NewAddUnknownMigrate : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)

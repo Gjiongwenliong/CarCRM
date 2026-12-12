@@ -5,7 +5,7 @@
 namespace CarCRM.Migrations
 {
     /// <inheritdoc />
-    public partial class addnewinventorytable : Migration
+    public partial class AddNewInventoryTable : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)

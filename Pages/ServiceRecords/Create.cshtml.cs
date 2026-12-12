@@ -113,7 +113,7 @@ public class CreateModel(CarCRMContext context) : PageModel
             await _context.MaintenanceItems
                 .Select(m => new {
                     m.Id,
-                    Display = m.Name
+                    Display = $"{m.Name} (Stock: {m.Stock} pcs)"
                 })
                 .ToListAsync(),
             "Id",
