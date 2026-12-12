@@ -1,10 +1,5 @@
 {
   "sdk": {
-    "version": "8.0.134",
-    "rollForward": "disable",
-    "paths": [
-      ".dotnet",
-      "$host$"
-    ]
+    "version": "8.0.425"	
   }
 }
