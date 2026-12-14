@@ -1,0 +1,21 @@
+@page "{id:int}"
+@model CarCRM.Pages.CostYield.DetailsModel
+@{
+    ViewData["Title"] = "Cost/Yield Details";
+}
+
+<h1>Cost/Yield Details</h1>
+
+<dl class="row">
+    <dt class="col-sm-3">Service Date</dt>
+    <dd class="col-sm-9">@Model.CostYield.ServiceDate.ToString("yyyy-MM-dd")</dd>
+    <dt class="col-sm-3">Service Record</dt>
+    <dd class="col-sm-9">#@Model.CostYield.ServiceRecordId</dd>
+    <dt class="col-sm-3">Cost</dt>
+    <dd class="col-sm-9">@Model.CostYield.Cost.ToString("0.00")</dd>
+    <dt class="col-sm-3">Yield</dt>
+    <dd class="col-sm-9">@Model.CostYield.Yield.ToString("0.00")</dd>
+</dl>
+
+<a asp-page="./Edit" asp-route-id="@Model.CostYield.Id" class="btn btn-warning">Edit</a>
+<a asp-page="./Index" class="btn btn-secondary">Back to List</a>

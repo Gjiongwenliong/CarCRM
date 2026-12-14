@@ -61,9 +61,9 @@ public class CreateModel(CarCRMContext context) : PageModel
 
         ServiceRecord.IdCustomer = selectedCar.IdCustomer;
 
-        // Consume one part for each created service record.
-        maintenanceItem.Stock -= 1;
+        await using var transaction = await _context.Database.BeginTransactionAsync();
 
+        maintenanceItem.Stock -= 1;
         _context.ServiceRecords.Add(ServiceRecord);
         await _context.SaveChangesAsync();
 
@@ -87,7 +87,15 @@ public class CreateModel(CarCRMContext context) : PageModel
         };
         ServiceRevenueMapping.ApplyFromServiceRecord(revenue, createdRecord);
         _context.ServiceRevenues.Add(revenue);
+        _context.CostYields.Add(new CostYield
+        {
+            ServiceRecordId = createdRecord.Id,
+            ServiceDate = createdRecord.ServiceDate,
+            Cost = createdRecord.MaintenanceItem.RawCost,
+            Yield = createdRecord.Cost
+        });
         await _context.SaveChangesAsync();
+        await transaction.CommitAsync();
 
         return RedirectToPage("./Index");
     }

@@ -55,34 +55,49 @@ public class EditModel(CarCRMContext context) : PageModel
             return Page();
         }
 
-        var hasMaintenanceItem = await _context.MaintenanceItems
-            .AsNoTracking()
-            .AnyAsync(m => m.Id == ServiceRecord.MaintenanceItemId);
+        var currentRecord = await _context.ServiceRecords
+            .FirstOrDefaultAsync(r => r.Id == ServiceRecord.Id);
+        if (currentRecord == null)
+        {
+            return NotFound();
+        }
 
-        if (!hasMaintenanceItem)
+        var previousMaintenanceItem = await _context.MaintenanceItems
+            .FirstOrDefaultAsync(m => m.Id == currentRecord.MaintenanceItemId);
+        var selectedMaintenanceItem = await _context.MaintenanceItems
+            .FirstOrDefaultAsync(m => m.Id == ServiceRecord.MaintenanceItemId);
+
+        if (selectedMaintenanceItem == null || previousMaintenanceItem == null)
         {
             ModelState.AddModelError("ServiceRecord.MaintenanceItemId", "Please select a valid maintenance item.");
             await LoadSelectListsAsync();
             return Page();
         }
 
-        ServiceRecord.IdCustomer = selectedCar.IdCustomer;
-        _context.Attach(ServiceRecord).State = EntityState.Modified;
-
-        try
+        var changedMaintenanceItem = currentRecord.MaintenanceItemId != ServiceRecord.MaintenanceItemId;
+        if (changedMaintenanceItem && selectedMaintenanceItem.Stock <= 0)
         {
-            await _context.SaveChangesAsync();
+            ModelState.AddModelError("ServiceRecord.MaintenanceItemId", "Selected maintenance item is out of stock. Please purchase parts first.");
+            await LoadSelectListsAsync();
+            return Page();
         }
-        catch (DbUpdateConcurrencyException)
-        {
-            var exists = await _context.ServiceRecords.AnyAsync(e => e.Id == ServiceRecord.Id);
-            if (!exists)
-            {
-                return NotFound();
-            }
 
-            throw;
+        await using var transaction = await _context.Database.BeginTransactionAsync();
+
+        if (changedMaintenanceItem)
+        {
+            previousMaintenanceItem.Stock += 1;
+            selectedMaintenanceItem.Stock -= 1;
         }
+
+        currentRecord.CarId = ServiceRecord.CarId;
+        currentRecord.IdCustomer = selectedCar.IdCustomer;
+        currentRecord.MaintenanceItemId = ServiceRecord.MaintenanceItemId;
+        currentRecord.ServiceDate = ServiceRecord.ServiceDate;
+        currentRecord.Mileage = ServiceRecord.Mileage;
+        currentRecord.Cost = ServiceRecord.Cost;
+        currentRecord.Remarks = ServiceRecord.Remarks;
+        await _context.SaveChangesAsync();
 
         var updatedRecord = await _context.ServiceRecords
             .AsNoTracking()
@@ -90,7 +105,7 @@ public class EditModel(CarCRMContext context) : PageModel
             .ThenInclude(c => c.Customer)
             .Include(s => s.Customer)
             .Include(s => s.MaintenanceItem)
-            .FirstOrDefaultAsync(s => s.Id == ServiceRecord.Id);
+            .FirstOrDefaultAsync(s => s.Id == currentRecord.Id);
 
         if (updatedRecord == null)
         {
@@ -111,7 +126,23 @@ public class EditModel(CarCRMContext context) : PageModel
         }
 
         ServiceRevenueMapping.ApplyFromServiceRecord(revenue, updatedRecord);
+
+        var costYield = await _context.CostYields
+            .FirstOrDefaultAsync(c => c.ServiceRecordId == updatedRecord.Id);
+        if (costYield == null)
+        {
+            costYield = new CarCRM.Models.CostYield
+            {
+                ServiceRecordId = updatedRecord.Id
+            };
+            _context.CostYields.Add(costYield);
+        }
+
+        costYield.Cost = updatedRecord.MaintenanceItem.RawCost;
+        costYield.Yield = updatedRecord.Cost;
+        costYield.ServiceDate = updatedRecord.ServiceDate;
         await _context.SaveChangesAsync();
+        await transaction.CommitAsync();
 
         return RedirectToPage("./Index");
     }

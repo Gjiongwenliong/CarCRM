@@ -38,11 +38,17 @@ public class DeleteModel(CarCRMContext context) : PageModel
 
     public async Task<IActionResult> OnPostAsync()
     {
-        var serviceRecord = await _context.ServiceRecords.FindAsync(ServiceRecord.Id);
+        var serviceRecord = await _context.ServiceRecords
+            .FirstOrDefaultAsync(record => record.Id == ServiceRecord.Id);
         if (serviceRecord == null)
         {
             return NotFound();
         }
+
+        var maintenanceItem = await _context.MaintenanceItems
+            .FirstOrDefaultAsync(item => item.Id == serviceRecord.MaintenanceItemId);
+
+        await using var transaction = await _context.Database.BeginTransactionAsync();
 
         var revenue = await _context.ServiceRevenues
             .FirstOrDefaultAsync(r => r.ServiceRecordId == serviceRecord.Id);
@@ -51,8 +57,21 @@ public class DeleteModel(CarCRMContext context) : PageModel
             _context.ServiceRevenues.Remove(revenue);
         }
 
+        var costYield = await _context.CostYields
+            .FirstOrDefaultAsync(c => c.ServiceRecordId == serviceRecord.Id);
+        if (costYield != null)
+        {
+            _context.CostYields.Remove(costYield);
+        }
+
+        if (maintenanceItem != null)
+        {
+            maintenanceItem.Stock += 1;
+        }
+
         _context.ServiceRecords.Remove(serviceRecord);
         await _context.SaveChangesAsync();
+        await transaction.CommitAsync();
 
         return RedirectToPage("./Index");
     }

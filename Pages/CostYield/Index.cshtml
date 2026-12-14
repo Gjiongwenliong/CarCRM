@@ -1,0 +1,39 @@
+@page
+@model CarCRM.Pages.CostYield.IndexModel
+@{
+    ViewData["Title"] = "Cost and Yield";
+}
+
+<h1>Cost and Yield</h1>
+
+<p>
+    <a asp-page="./Create" class="btn btn-primary">Create Cost/Yield Record</a>
+</p>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Service Date</th>
+            <th>Service Record</th>
+            <th>Cost</th>
+            <th>Yield</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model.CostYields)
+        {
+            <tr>
+                <td>@item.ServiceDate.ToString("yyyy-MM-dd")</td>
+                <td>#@item.ServiceRecordId</td>
+                <td>@item.Cost.ToString("0.00")</td>
+                <td>@item.Yield.ToString("0.00")</td>
+                <td>
+                    <a asp-page="./Details" asp-route-id="@item.Id" class="btn btn-sm btn-info">Details</a>
+                    <a asp-page="./Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Edit</a>
+                    <a asp-page="./Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger">Delete</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -17,6 +17,7 @@ namespace CarCRM.Data
         public DbSet<ServiceRevenue> ServiceRevenues { get; set; } = null!;
         public DbSet<MaintenanceItem> MaintenanceItems { get; set; }
         public DbSet<PartsPurchase> PartsPurchases { get; set; } = null!;
+        public DbSet<CostYield> CostYields { get; set; } = null!;
         // public DbSet<Appointment> Appointments { get; set; } // Dup
         //define reminder for future maintenance date DbSet additions
         public DbSet<Reminder> Reminders { get; set; }
@@ -35,6 +36,16 @@ namespace CarCRM.Data
 
             modelBuilder.Entity<PartsPurchase>()
                 .HasIndex(p => p.OrderNumber);
+
+            modelBuilder.Entity<CostYield>()
+                .HasIndex(c => c.ServiceRecordId)
+                .IsUnique();
+
+            modelBuilder.Entity<CostYield>()
+                .HasOne(c => c.ServiceRecord)
+                .WithMany()
+                .HasForeignKey(c => c.ServiceRecordId)
+                .OnDelete(DeleteBehavior.Cascade);
 
             base.OnModelCreating(modelBuilder);
         }

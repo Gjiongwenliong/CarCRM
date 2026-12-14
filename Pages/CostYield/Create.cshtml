@@ -1,0 +1,33 @@
+@page
+@model CarCRM.Pages.CostYield.CreateModel
+@{
+    ViewData["Title"] = "Create Cost/Yield Record";
+}
+
+<h1>Create Cost/Yield Record</h1>
+
+<form method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="mb-3">
+        <label asp-for="CostYield.ServiceRecordId" class="form-label"></label>
+        <select asp-for="CostYield.ServiceRecordId" asp-items="Model.ServiceRecordList" class="form-select"></select>
+        <span asp-validation-for="CostYield.ServiceRecordId" class="text-danger"></span>
+        <span class="form-text text-muted">The service date is copied automatically from the selected service record.</span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="CostYield.Cost" class="form-label"></label>
+        <input asp-for="CostYield.Cost" class="form-control" />
+        <span asp-validation-for="CostYield.Cost" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="CostYield.Yield" class="form-label"></label>
+        <input asp-for="CostYield.Yield" class="form-control" />
+        <span asp-validation-for="CostYield.Yield" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-primary">Create</button>
+    <a asp-page="./Index" class="btn btn-secondary">Cancel</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -80,6 +80,32 @@ namespace CarCRM.Migrations
                     b.ToTable("Cars");
                 });
 
+            modelBuilder.Entity("CarCRM.Models.CostYield", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("Cost")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("ServiceDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ServiceRecordId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("Yield")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ServiceRecordId")
+                        .IsUnique();
+
+                    b.ToTable("CostYields");
+                });
+
             modelBuilder.Entity("CarCRM.Models.Customer", b =>
                 {
                     b.Property<int>("Id")
@@ -312,6 +338,17 @@ namespace CarCRM.Migrations
                         .HasForeignKey("IdCustomer");
 
                     b.Navigation("Customer");
+                });
+
+            modelBuilder.Entity("CarCRM.Models.CostYield", b =>
+                {
+                    b.HasOne("CarCRM.Models.ServiceRecord", "ServiceRecord")
+                        .WithMany()
+                        .HasForeignKey("ServiceRecordId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ServiceRecord");
                 });
 
             modelBuilder.Entity("CarCRM.Models.PartsPurchase", b =>
